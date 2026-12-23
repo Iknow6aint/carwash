@@ -94,6 +94,8 @@ describe("landingPath", () => {
     expect(landingPath(pendingOwner)).toBe("/business-status");
     expect(landingPath(pendingOwner, "/dashboard")).toBe("/business-status");
     expect(landingPath(suspendedCashier, "/new")).toBe("/business-status");
+    // An account with no business lands here too, so /business-status must RENDER for it and
+    // never redirect: a redirect to itself loops the router forever.
     expect(landingPath({ ...cashier, business: null })).toBe("/business-status");
   });
 
