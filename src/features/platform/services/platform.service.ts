@@ -8,6 +8,8 @@ import type { ServiceResult } from "@/lib/api/service-result";
 import { authenticatedBackendRequest } from "@/lib/auth/authenticated-backend";
 
 import {
+  businessAdminListSchema,
+  businessAdminSchema,
   listBusinessesQuerySchema,
   listPlatformTransactionsQuerySchema,
   platformBusinessPageSchema,
@@ -17,8 +19,10 @@ import {
   platformRevenueSchema,
   platformSettingsSchema,
   platformTransactionPageSchema,
+  resetAdminPasswordSchema,
   suspendBusinessSchema,
   updatePlatformSettingsSchema,
+  type BusinessAdmin,
   type ListBusinessesQuery,
   type ListPlatformTransactionsQuery,
   type PlatformBusiness,
@@ -112,6 +116,44 @@ export async function reactivateBusiness(id: string): Promise<ServiceResult<Plat
       parseBusiness,
     ),
   );
+}
+
+/**
+ * The business's admin accounts, so the super admin can see who to reset. Identity and access
+ * only: the API never returns credentials here.
+ */
+export async function listBusinessAdmins(id: string): Promise<ServiceResult<BusinessAdmin[]>> {
+  return executeBackendService(async () =>
+    mapBackendData(
+      authenticatedBackendRequest(API_ROUTES.platform.businesses.admins(idSchema.parse(id))),
+      (data) => businessAdminListSchema.parse(data),
+    ),
+  );
+}
+
+/**
+ * Sets a temporary password for one of the business's admins, for when they are locked out and no
+ * other admin of theirs can help. They are signed out at once and choose their own password at the
+ * next sign-in. The platform sends them nothing: the super admin passes it on out of band.
+ */
+export async function resetBusinessAdminPassword(
+  id: string,
+  userId: string,
+  temporaryPassword: string,
+): Promise<ServiceResult<BusinessAdmin>> {
+  return executeBackendService(async () => {
+    const body = resetAdminPasswordSchema.parse({ temporaryPassword });
+    return mapBackendData(
+      authenticatedBackendRequest(
+        API_ROUTES.platform.businesses.resetAdminPassword(
+          idSchema.parse(id),
+          idSchema.parse(userId),
+        ),
+        { method: "POST", body },
+      ),
+      (data) => businessAdminSchema.parse(data),
+    );
+  });
 }
 
 /** Platform-wide transaction metadata (no customer or vehicle data). */

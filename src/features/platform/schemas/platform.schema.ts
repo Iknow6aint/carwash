@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { userSchema } from "@/features/auth/schemas/auth.schema";
+
 import {
   businessStatusSchema,
   countSchema,
@@ -79,6 +81,23 @@ export const suspendBusinessSchema = z.object({
     .trim()
     .min(1, "Give a reason. It stays on the record.")
     .max(200, "Keep the reason to 200 characters."),
+});
+
+/**
+ * `GET /platform/businesses/:id/admins`: that business's admin accounts, active first then by
+ * name. The API only ever returns admins here, so the role is narrowed.
+ */
+export const businessAdminSchema = userSchema.extend({ role: z.literal("admin") });
+export type BusinessAdmin = z.output<typeof businessAdminSchema>;
+
+export const businessAdminListSchema = z.array(businessAdminSchema);
+
+/** `POST /platform/businesses/:id/admins/:userId/reset-password` body. */
+export const resetAdminPasswordSchema = z.object({
+  temporaryPassword: z
+    .string()
+    .min(8, "Use at least 8 characters.")
+    .max(128, "Use 128 characters or fewer."),
 });
 
 /** platform.md — `PlatformTransaction`: metadata only. */

@@ -36,6 +36,7 @@ export const queryKeys = {
     overview: () => [...queryKeys.platform.all, "overview"] as const,
     businesses: (filters: object) => [...queryKeys.platform.all, "businesses", filters] as const,
     business: (id: string) => [...queryKeys.platform.all, "business", id] as const,
+    businessAdmins: (id: string) => [...queryKeys.platform.all, "business", id, "admins"] as const,
     transactions: (filters: object) =>
       [...queryKeys.platform.all, "transactions", filters] as const,
     revenue: () => [...queryKeys.platform.all, "revenue"] as const,

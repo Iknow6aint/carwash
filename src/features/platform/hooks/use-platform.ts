@@ -27,9 +27,11 @@ import {
   getPlatformOverview,
   getPlatformRevenue,
   getPlatformSettings,
+  listBusinessAdmins,
   listBusinesses,
   listPlatformTransactions,
   reactivateBusiness,
+  resetBusinessAdminPassword,
   suspendBusiness,
   updatePlatformSettings,
 } from "../services/platform.service";
@@ -65,6 +67,31 @@ export function useBusiness(id: string) {
   return useQuery({
     queryKey: queryKeys.platform.business(id),
     queryFn: async () => unwrapServiceResult(await getBusiness(id)),
+  });
+}
+
+/** The business's admin accounts, so the super admin can see who to reset. */
+export function useBusinessAdmins(id: string) {
+  return useQuery({
+    queryKey: queryKeys.platform.businessAdmins(id),
+    queryFn: async () => unwrapServiceResult(await listBusinessAdmins(id)),
+  });
+}
+
+/**
+ * Sets a temporary password for one of the business's admins. The list refreshes so "Must change
+ * password" shows at once.
+ */
+export function useResetBusinessAdminPassword(businessId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (variables: { userId: string; temporaryPassword: string }) =>
+      unwrapServiceSuccess(
+        await resetBusinessAdminPassword(businessId, variables.userId, variables.temporaryPassword),
+      ),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.platform.businessAdmins(businessId) });
+    },
   });
 }
 

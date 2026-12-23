@@ -14,6 +14,10 @@ describe("API_ROUTES", () => {
     expect(API_ROUTES.platform.businesses.reactivate("b/1")).toBe(
       "/platform/businesses/b%2F1/reactivate",
     );
+    expect(API_ROUTES.platform.businesses.admins("b1")).toBe("/platform/businesses/b1/admins");
+    expect(API_ROUTES.platform.businesses.resetAdminPassword("b1", "u/1")).toBe(
+      "/platform/businesses/b1/admins/u%2F1/reset-password",
+    );
   });
 
   it("drops empty query values", () => {

@@ -99,6 +99,11 @@ export const API_ROUTES = {
       suspend: (id: string) => `/platform/businesses/${encodeURIComponent(id)}/suspend`,
       /** `POST` → PlatformBusiness. Only from suspended. */
       reactivate: (id: string) => `/platform/businesses/${encodeURIComponent(id)}/reactivate`,
+      /** `GET` → User[]. The business's admin accounts, active first. */
+      admins: (id: string) => `/platform/businesses/${encodeURIComponent(id)}/admins`,
+      /** `POST { temporaryPassword }` → User. Admins of that business only. */
+      resetAdminPassword: (id: string, userId: string) =>
+        `/platform/businesses/${encodeURIComponent(id)}/admins/${encodeURIComponent(userId)}/reset-password`,
     },
   },
 } as const;

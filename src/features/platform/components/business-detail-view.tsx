@@ -19,6 +19,7 @@ import { useBusiness } from "../hooks/use-platform";
 import type { PlatformBusiness } from "../schemas/platform.schema";
 
 import { BusinessActions } from "./business-actions";
+import { BusinessAdmins } from "./business-admins";
 import { BusinessStatusTag } from "./business-status-tag";
 
 function StatusLine({ business }: { business: PlatformBusiness }) {
@@ -57,8 +58,9 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /**
- * One business for the super admin: status and what can be done about it, the 30-day figures, and
- * the details it registered with. Never its transactions or receipts (ADR-002).
+ * One business for the super admin: status and what can be done about it, the 30-day figures, its
+ * admin accounts (each with a password reset) and the details it registered with. Never its
+ * transactions or receipts (ADR-002).
  */
 export function BusinessDetailView({ id }: { id: string }) {
   const query = useBusiness(id);
@@ -127,6 +129,8 @@ export function BusinessDetailView({ id }: { id: string }) {
               }
             />
           </div>
+
+          <BusinessAdmins business={business} />
 
           <Blueprint as="section" aria-label="Business details" className="p-5">
             <dl className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-5">
